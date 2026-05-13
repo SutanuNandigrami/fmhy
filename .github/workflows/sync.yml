@@ -20,8 +20,9 @@ jobs:
           git remote add upstream https://github.com/fmhy/edit.git
           git fetch upstream
           git merge upstream/main --no-edit
-          # Always keep our Node.js version pin
+          # Always keep our Node.js version pin (Vercel requires this in package.json)
+          node -e "const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));p.engines={node:'22.x'};fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');"
           echo "22" > .nvmrc
-          git add .nvmrc
-          git diff --cached --quiet || git commit -m "chore: restore .nvmrc after upstream sync"
+          git add package.json .nvmrc
+          git diff --cached --quiet || git commit -m "chore: restore Node 22.x pin after upstream sync"
           git push origin main
