@@ -1,0 +1,27 @@
+name: Sync with upstream
+on:
+  schedule:
+    - cron: '0 */6 * * *'   # every 6 hours
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Merge upstream
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/fmhy/edit.git
+          git fetch upstream
+          git merge upstream/main --no-edit
+          # Always keep our Node.js version pin
+          echo "22" > .nvmrc
+          git add .nvmrc
+          git diff --cached --quiet || git commit -m "chore: restore .nvmrc after upstream sync"
+          git push origin main
